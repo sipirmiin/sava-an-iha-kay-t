@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.8)
+project(video_control_pkg)
+
+# 1. Paketleri Bul
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(sensor_msgs REQUIRED)
+find_package(cv_bridge REQUIRED)
+find_package(OpenCV REQUIRED) 
+
+# 2. Başlık Dizini (Include) Ayarı
+include_directories(
+  include
+  ${rclcpp_INCLUDE_DIRS}
+  ${std_msgs_INCLUDE_DIRS}
+  ${sensor_msgs_INCLUDE_DIRS}
+  ${cv_bridge_INCLUDE_DIRS}
+  ${OpenCV_INCLUDE_DIRS} 
+)
+
+## --- 3. Düğüm 1: Video Kaydedici (video_writer_node) ---
+add_executable(video_writer_node src/video_writer_node.cpp)
+
+# 4. Kütüphane Bağlantıları (Linking)
+ament_target_dependencies(video_writer_node
+  rclcpp
+  std_msgs
+  sensor_msgs
+  cv_bridge
+)
+target_link_libraries(video_writer_node
+  ${OpenCV_LIBS}
+)
+
+# 5. Kurulum
+install(TARGETS video_writer_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+## --- 6. Düğüm 2: Kontrol Yayınlayıcı (control_publisher_node) ---
+# control_publisher_node.cpp dosyanızın da C++ kodu olması gerekir.
+add_executable(control_publisher_node src/control_publisher_node.cpp)
+
+# Kontrol düğümü de sadece ROS ve std_msgs kullanır, OpenCV'ye ihtiyacı yoktur.
+ament_target_dependencies(control_publisher_node
+  rclcpp
+  std_msgs
+)
+
+# 7. Kurulum
+install(TARGETS control_publisher_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+ament_package()
